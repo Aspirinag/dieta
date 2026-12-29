@@ -347,52 +347,65 @@ struct HomeView: View {
             let quando = PesoVeloce.etichetta(ultimo.data, oggi: ultimoOggi)
             let variazione = PesoVeloce.variazione(bia, ultimo: ultimo)
             let testoVariazione = variazione.map { String(localized: "\(Testi.conSegno($0, unita: "kg")) in 30 giorni") }
-            Section { rigaRiquadro { Button { pesoVeloce = true } label: {
-                Riquadro {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Peso").font(.headline)
-                        Spacer()
-                        if let t = testoVariazione {
-                            Text(t)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
-                        }
+            let valoriTendenza: [Double] = bia.count > 1 ? bia.suffix(8).compactMap(\.peso) : []
+            Section {
+                rigaRiquadro {
+                    Button { pesoVeloce = true } label: {
+                        riquadroPeso(kg: kg, quando: quando, testoVariazione: testoVariazione, valoriTendenza: valoriTendenza)
                     }
-                    disposizione(allineamento: .bottom) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Text(num(kg)).numero(.largeTitle)
-                                Text("kg").font(.subheadline).foregroundStyle(.secondary)
-                            }
-                            Text(quando).font(.footnote).foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 8)
-                        if bia.count > 1 {
-                            Tendenza(valori: bia.suffix(8).compactMap(\.peso))
-                                .frame(width: 120, height: 40)
-                                .accessibilityHidden(true)
-                        }
-                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Peso")
+                    .accessibilityValue(kgTesto(kg) + ", " + quando + (testoVariazione.map { ", " + $0 } ?? ""))
+                    .accessibilityHint("Scrivi il peso di oggi")
                 }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Peso")
-            .accessibilityValue(kgTesto(kg) + ", " + quando + (testoVariazione.map { ", " + $0 } ?? ""))
-            .accessibilityHint("Scrivi il peso di oggi") } }
         } else {
-            Section { rigaRiquadro { Button { pesoVeloce = true } label: {
-                Riquadro {
-                    HStack {
-                        Text("Peso").font(.headline)
-                        Spacer()
-                        Text("Aggiungi il primo peso").font(.subheadline).foregroundStyle(.secondary)
+            Section {
+                rigaRiquadro {
+                    Button { pesoVeloce = true } label: {
+                        Riquadro {
+                            HStack {
+                                Text("Peso").font(.headline)
+                                Spacer()
+                                Text("Aggiungi il primo peso").font(.subheadline).foregroundStyle(.secondary)
+                            }
+                        }
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Peso")
+                    .accessibilityValue("Aggiungi il primo peso")
                 }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Peso")
-            .accessibilityValue("Aggiungi il primo peso") } }
+        }
+    }
+
+    private func riquadroPeso(kg: Double, quando: String, testoVariazione: String?, valoriTendenza: [Double]) -> some View {
+        Riquadro {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Peso").font(.headline)
+                Spacer()
+                if let t = testoVariazione {
+                    Text(t)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+            }
+            disposizione(allineamento: .bottom) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(num(kg)).numero(.largeTitle)
+                        Text("kg").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Text(quando).font(.footnote).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                if !valoriTendenza.isEmpty {
+                    Tendenza(valori: valoriTendenza)
+                        .frame(width: 120, height: 40)
+                        .accessibilityHidden(true)
+                }
+            }
         }
     }
 
